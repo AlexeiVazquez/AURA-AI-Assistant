@@ -1,0 +1,49 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+
+# IDE
+.idea/
+.vscode/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Personal data
+data/
+logs/
+recordings/
+config/local.json
+
+# Local databases
+*.db
+*.sqlite
+*.sqlite3
+
+# AI models
+models/
+*.gguf
+*.safetensors
+
+# Temporary audio
+*.mp3
+*.wav
+
+# Build files
+build/
+dist/
+*.egg-info/
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Windows
+Thumbs.db
+Desktop.ini
