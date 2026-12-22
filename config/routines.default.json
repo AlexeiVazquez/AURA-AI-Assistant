@@ -1,0 +1,50 @@
+{
+    "gaming": {
+        "aliases": [
+            "quiero jugar",
+            "vamos a jugar",
+            "modo gaming",
+            "activa el modo gaming"
+        ],
+        "greeting": "Claro, {user}. Vamos a preparar todo para jugar.",
+        "actions": [
+            ["application", "discord"],
+            ["application", "spotify"],
+            ["application", "lol"]
+        ],
+        "completion": "Todo está listo, {user}. Mucha suerte en tus partidas."
+    },
+    "programming": {
+        "aliases": [
+            "quiero programar",
+            "vamos a programar",
+            "modo programación",
+            "modo programacion",
+            "activa el modo programación"
+        ],
+        "greeting": "Perfecto, {user}. Vamos a preparar nuestro entorno de desarrollo.",
+        "actions": [
+            ["application", "pycharm"],
+            ["website", "github"],
+            ["website", "claude"],
+            ["website", "chatgpt"]
+        ],
+        "completion": "Todo está preparado, {user}. Vamos a crear algo increíble juntos."
+    },
+    "study": {
+        "aliases": [
+            "quiero estudiar",
+            "vamos a estudiar",
+            "quiero estudiar inglés",
+            "vamos a estudiar inglés",
+            "modo estudio",
+            "activa el modo estudio"
+        ],
+        "greeting": "Muy bien, {user}. Es momento de aprender algo nuevo.",
+        "actions": [
+            ["website", "coursera"],
+            ["website", "chatgpt"]
+        ],
+        "completion": "Todo está listo, {user}. Mucho éxito con tu estudio."
+    }
+}

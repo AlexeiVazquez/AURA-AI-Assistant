@@ -47,3 +47,5 @@ htmlcov/
 # Windows
 Thumbs.db
 Desktop.ini
+# Personalized routines / Rutinas personalizadas
+config/routines.local.json
