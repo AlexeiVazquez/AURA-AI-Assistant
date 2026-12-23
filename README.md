@@ -1,8 +1,9 @@
+
 # AURA — Adaptive User Routine Assistant
 
 ![Python](https://img.shields.io/badge/Python-3.12-blue)
 ![Platform](https://img.shields.io/badge/Platform-Windows-blue)
-![Version](https://img.shields.io/badge/Version-0.2.0-purple)
+![Version](https://img.shields.io/badge/Version-0.3.0-purple)
 ![Status](https://img.shields.io/badge/Status-In%20Development-orange)
 ![License](https://img.shields.io/badge/License-MIT-green)
 
@@ -31,6 +32,14 @@ and developed as a real-world personal assistant for Windows.
 - Personalized user configuration.
 - Continuous text-based interaction.
 - Spoken responses in Spanish.
+- Local speech recognition using Faster Whisper.
+- Wake word detection using the name AURA.
+- Dynamic microphone audio capture.
+- Automatic speech and silence detection.
+- Audio pre-roll buffer to reduce clipped speech.
+- Follow-up conversation window.
+- Switching between keyboard and voice interaction.
+- Optimized audio capture and recognition latency.
 
 ### Windows automation
 
@@ -39,6 +48,7 @@ and developed as a real-world personal assistant for Windows.
 - Recognize application aliases.
 - Open websites using the default browser.
 - Handle unsupported commands and application errors.
+- Execute supported commands through voice interaction.
 
 ### Personalized routines
 
@@ -48,6 +58,7 @@ and developed as a real-world personal assistant for Windows.
 - Customizable routines using JSON configuration files.
 - Automatic creation of local user configuration.
 - Sequential execution of multiple applications and websites.
+- Voice-controlled routine activation.
 
 ### System monitoring
 
@@ -56,10 +67,68 @@ and developed as a real-world personal assistant for Windows.
 - Automatic GPU model detection.
 - Estimated GPU utilization.
 - Dedicated GPU memory usage (VRAM).
+- Voice-based system status requests.
+
+## Interaction modes
+
+AURA supports two interaction modes.
+
+| Mode | Description |
+|---|---|
+| Keyboard | Enter commands directly through the terminal |
+| Voice | Interact naturally using a microphone |
+
+### Keyboard mode
+
+Enter commands directly into the terminal.
+
+Examples:
+
+- Abre Spotify
+- Quiero programar
+- Estado del sistema
+
+### Voice mode
+
+Activate voice interaction by entering:
+
+```text
+modo voz
+```
+
+Once voice mode is active, use the wake word AURA
+followed by a supported command.
+
+Examples:
+
+```text
+AURA, abre Spotify.
+AURA, quiero programar.
+AURA, estado del sistema.
+```
+
+Users can also activate AURA before providing a command.
+
+Example conversation:
+
+```text
+User: Hola, AURA.
+
+AURA: Aquí estoy. ¿Qué necesitas?
+
+User: Quiero programar.
+```
+
+The conversation window allows follow-up commands
+without immediately repeating the wake word.
+
+AURA waits for speech and uses silence detection
+to determine when the user has finished speaking.
 
 ## Available commands
 
-AURA currently accepts text commands in Spanish.
+AURA currently accepts keyboard and voice commands
+in Spanish.
 
 | Command | Action |
 |---|---|
@@ -79,6 +148,8 @@ AURA currently accepts text commands in Spanish.
 | Quiero jugar | Activate gaming mode |
 | Quiero programar | Activate programming mode |
 | Quiero estudiar | Activate study mode |
+| Modo voz | Enable voice interaction |
+| Modo teclado | Return to keyboard interaction |
 | Salir | Close AURA |
 
 Application availability depends on the software
@@ -96,11 +167,15 @@ AURA includes three predefined routines.
 
 Default routines are stored in:
 
-    config/routines.default.json
+```text
+config/routines.default.json
+```
 
 On the first execution, AURA automatically creates:
 
-    config/routines.local.json
+```text
+config/routines.local.json
+```
 
 Users can modify their local configuration without
 changing the Python source code.
@@ -109,6 +184,48 @@ The local configuration is excluded from Git to
 protect personal preferences.
 
 Restart AURA after modifying the configuration.
+
+## Speech recognition
+
+AURA uses Faster Whisper for local speech recognition.
+
+The current implementation uses the following configuration:
+
+| Parameter | Value |
+|---|---|
+| Speech recognition engine | Faster Whisper |
+| Model | Small |
+| Processing device | CPU |
+| Compute type | INT8 |
+| Recognition language | Spanish |
+| Audio sample rate | 16000 Hz |
+| Audio channels | Mono |
+| Wake word | AURA |
+
+The speech recognition model may be downloaded
+automatically during its first initialization.
+
+After the model is available locally, speech
+recognition does not require an internet connection.
+
+The current implementation uses CPU inference
+to provide compatibility across different
+Windows hardware configurations.
+
+## Privacy and data protection
+
+AURA is designed with local processing and
+personal configuration in mind.
+
+- Microphone audio is processed locally for speech recognition.
+- Local speech recognition does not require a cloud transcription API.
+- Personal routine configuration is excluded from Git.
+- Environment variables and local configuration files are excluded from Git.
+- Local recordings, databases, logs, and AI models are excluded from Git.
+- Neural voice synthesis uses Edge TTS and requires an internet connection.
+- Text submitted for neural voice synthesis is processed by an external service.
+
+AURA is not currently a fully offline assistant.
 
 ## Project architecture
 
@@ -132,14 +249,21 @@ AURA/
 │   └── web.py
 ├── voice/
 │   ├── __init__.py
-│   └── speaker.py
+│   ├── listener.py
+│   ├── microphone.py
+│   ├── speaker.py
+│   ├── voice_controller.py
+│   └── wake_word.py
 ├── .gitignore
 ├── LICENSE
+├── listener_test.py
 ├── main.py
+├── microphone_test.py
 ├── README.md
 ├── README.es.md
 ├── requirements.txt
-└── voice_test.py
+├── voice_test.py
+└── wake_word_test.py
 ```
 
 ## Technologies
@@ -149,6 +273,10 @@ AURA/
 | Python 3.12 | Core development |
 | Edge TTS | Neural voice synthesis |
 | Pygame | Audio playback |
+| Faster Whisper | Local speech recognition |
+| CTranslate2 | Optimized model inference |
+| SoundDevice | Microphone audio capture |
+| NumPy | Audio processing |
 | Psutil | System performance monitoring |
 | PowerShell | Windows integration and GPU monitoring |
 | JSON | Personalized routine configuration |
@@ -204,20 +332,76 @@ Restart your terminal to load the permanent configuration.
 python main.py
 ```
 
+### 7. Enable voice interaction
+
+Enter the following command:
+
+```text
+modo voz
+```
+
+Wait for the speech recognition model to initialize
+before interacting with AURA.
+
+## Testing
+
+AURA includes independent testing scripts for
+its voice interaction components.
+
+### Neural voice synthesis
+
+```powershell
+python voice_test.py
+```
+
+### Microphone capture
+
+```powershell
+python microphone_test.py
+```
+
+### Speech recognition
+
+```powershell
+python listener_test.py
+```
+
+### Wake word detection
+
+```powershell
+python wake_word_test.py
+```
+
+### Dependency validation
+
+```powershell
+python -m pip check
+```
+
 ## Requirements
 
 - Windows 10 or Windows 11.
 - Python 3.12.
 - Internet connection for neural voice synthesis.
+- Internet connection for the initial speech model download.
 - Audio output device.
+- Compatible microphone for voice interaction.
+- Sufficient RAM and storage for the speech recognition model.
 - PowerShell.
 - Compatible Windows GPU performance counters for GPU monitoring.
 
 ## Current limitations
 
-- Commands are currently entered through the keyboard.
-- Microphone input and voice recognition are not implemented yet.
-- Artificial intelligence model integration is planned.
+- Commands are currently processed through predefined rules.
+- Large language model integration is planned.
+- Speech recognition is currently optimized for Spanish.
+- Recognition accuracy depends on pronunciation, microphone quality,
+  and environmental noise.
+- Similar-sounding words may occasionally be misrecognized.
+- Speech recognition latency depends on available hardware.
+- Wake word detection relies on speech transcription.
+- Simultaneous speech interruption during voice playback
+  is not currently supported.
 - GPU monitoring depends on Windows performance counters.
 - GPU utilization is an estimate based on graphics engines.
 - GPU temperature and total VRAM detection are not implemented.
@@ -231,7 +415,7 @@ python main.py
 |---|---|---|
 | v0.1.0 | Initial architecture and neural voice | Completed |
 | v0.2.0 | First Actions — Automation and routines | Completed |
-| v0.3.0 | Listening — Voice recognition | Planned |
+| v0.3.0 | Listening — Voice recognition | Completed |
 | v0.4.0 | Intelligence — AI integration | Planned |
 | v0.5.0 | Memory — Persistent user context | Planned |
 | v0.6.0 | Awakening — Automatic startup | Planned |
@@ -242,12 +426,16 @@ python main.py
 
 ## Project status
 
-**Version 0.2.0 — First Actions**
+**Version 0.3.0 — Listening**
 
 AURA is currently under active development as a
 personal learning and professional portfolio project
 focused on artificial intelligence, automation,
 software development, and data analytics.
+
+The third development milestone introduces local
+speech recognition, wake word activation, dynamic
+audio capture, and natural voice-based interaction.
 
 The project follows an incremental development approach,
 with new features introduced through independent

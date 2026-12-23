@@ -49,3 +49,24 @@ Thumbs.db
 Desktop.ini
 # Personalized routines / Rutinas personalizadas
 config/routines.local.json
+# AI model cache / Caché de modelos de IA
+.cache/
+.cache_huggingface/
+*.onnx
+*.pt
+*.pth
+
+# Additional audio formats / Formatos adicionales de audio
+*.flac
+*.ogg
+*.m4a
+*.pcm
+
+# Temporary files / Archivos temporales
+temp/
+tmp/
+*.tmp
+*.log
+
+# Local configuration / Configuración local
+config/*.local.json
