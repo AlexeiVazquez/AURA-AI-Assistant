@@ -2,7 +2,7 @@ import os
 
 # Assistant configuration / Configuración del asistente
 ASSISTANT_NAME = "AURA"
-VERSION = "0.2.0"
+VERSION = "0.3.0"
 
 # User configuration / Configuración del usuario
 USER_NAME = os.getenv("AURA_USER_NAME", "Usuario")
